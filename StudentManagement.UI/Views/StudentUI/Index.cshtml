@@ -1,0 +1,105 @@
+﻿@using StudentManagement.Entity
+@model IEnumerable<StudentResponse>
+
+@{
+    ViewData["Title"] = "Student List";
+    int srno = 1;
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3 text-center text-primary">Student List</h2>
+
+    <div class="text-end mb-3">
+        <a asp-action="Create" class="btn btn-success">➕ Add New Student</a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <table class="table table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Sr.No</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Address</th>
+                    <th>State</th>
+                    <th>Phone</th>
+                    <th>Photo</th>
+                    <th>Subjects</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in Model)
+                {
+                    <tr>
+                        <td>@srno</td>
+                        <td>@student.Name</td>
+                        <td>@student.Age</td>
+                        <td>@student.Address</td>
+                        <td>@student.StateName</td>
+                        <td>@student.PhoneNumber</td>
+                        <td class="text-center">
+                            @if (!string.IsNullOrEmpty(student.PhotoPath))
+                            {
+                                <img src="https://localhost:7133/images/@student.PhotoPath" alt="Student Photo" width="50" height="50" class="rounded-circle border" />
+                            }
+                            else
+                            {
+                                <span class="text-muted">No Photo</span>
+                            }
+                        </td>
+                        <td>@student.Subjects</td>
+
+                        <td class="text-center">
+                            <a asp-action="ViewStudent" asp-route-id="@student.StudentId" class="btn btn-sm btn-info me-1">👁️ View</a>
+                            <a asp-action="Edit" asp-route-id="@student.StudentId" class="btn btn-sm btn-primary me-1">✏️ Edit</a>
+                            <a asp-action="Delete" asp-route-id="@student.StudentId" class="btn btn-sm btn-danger"
+                               onclick="return confirm('Are you sure you want to delete this student?');">🗑 Delete</a>
+                        </td>
+                    </tr>
+                    srno++;
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center">
+            No students found.
+        </div>
+    }
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <text>
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: '@TempData["SuccessMessage"]',
+                            confirmButtonColor: '#3085d6'
+                        });
+            </text>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <text>
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: '@TempData["ErrorMessage"]',
+                            confirmButtonColor: '#d33'
+                        });
+            </text>
+        }
+
+        });
+    </script>
+}

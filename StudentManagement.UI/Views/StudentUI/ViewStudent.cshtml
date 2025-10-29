@@ -1,0 +1,86 @@
+﻿@using StudentManagement.Entity
+@model StudentResponse
+
+@{
+    ViewData["Title"] = "Student Details";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center text-primary mb-4">🎓 Student Details</h2>
+
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-4">
+
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    @if (Model.PhotoPath != null)
+                    {
+                        <img src="https://localhost:7133/images/@Model.PhotoPath" alt="Student Photo" width="50" height="50" class="rounded-circle border" />
+                       
+                    }
+                    else
+                    {
+                        <div class="border rounded-circle bg-light d-flex align-items-center justify-content-center"
+                             style="width:200px;height:200px;">
+                            <span class="text-muted">No Photo</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-md-8">
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <th class="w-25">Name:</th>
+                                <td>@Model.Name</td>
+                            </tr>
+                            <tr>
+                                <th>Age:</th>
+                                <td>@Model.Age</td>
+                            </tr>
+                            <tr>
+                                <th>Address:</th>
+                                <td>@Model.Address</td>
+                            </tr>
+                            <tr>
+                                <th>State:</th>
+                                <td>@Model.StateName</td>
+                            </tr>
+                            <tr>
+                                <th>Phone:</th>
+                                <td>@Model.PhoneNumber</td>
+                            </tr>
+                            <tr>
+                                <th>Subjects:</th>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(Model.Subjects))
+                                    {
+                                        var subjectList = Model.Subjects.Split(',');
+                                        <ul>
+                                            @foreach (var sub in subjectList)
+                                            {
+                                                <li>@sub.Trim()</li>
+                                            }
+                                        </ul>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No subjects</span>
+                                    }
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Created Date:</th>
+                                <td>@Model.CreatedDate?.ToString()</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <a asp-action="Index" class="btn btn-secondary">🔙 Back to List</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,156 @@
+﻿@model StudentManagement.Entity.StudentRequestsEntity
+@{
+    ViewData["Title"] = "Add Student";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4 text-primary">Add New Student</h2>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data" id="studentForm">
+        <div class="row">
+
+            <!-- Student Name -->
+            <div class="col-md-6 mb-3">
+                <label asp-for="StudentName" class="form-label">Full Name</label>
+                <input asp-for="StudentName" class="form-control" placeholder="Enter full name" required />
+            </div>
+
+            <!-- Age -->
+            <div class="col-md-3 mb-3">
+                <label asp-for="Age" class="form-label">Age</label>
+                <input asp-for="Age" type="number" class="form-control" required />
+            </div>
+
+            <!-- Phone -->
+            <div class="col-md-3 mb-3">
+                <label asp-for="PhoneNumber" class="form-label">Phone</label>
+                <input asp-for="PhoneNumber" class="form-control" required />
+            </div>
+
+            <!-- Address -->
+            <div class="col-md-6 mb-3">
+                <label asp-for="Address" class="form-label">Address</label>
+                <textarea asp-for="Address" class="form-control" rows="2" required></textarea>
+            </div>
+
+            <!-- State -->
+            <div class="col-md-6 mb-3">
+                <label asp-for="StateId" class="form-label">State</label>
+                <select asp-for="StateId" class="form-select" required>
+                    <option value="">-- Select State --</option>
+                    <option value="1">Madhya Pradesh</option>
+                    <option value="2">Maharashtra</option>
+                    <option value="3">Gujarat</option>
+                    <option value="4">Delhi</option>
+                </select>
+            </div>
+
+            <!-- Upload Photo -->
+            <div class="col-md-6 mb-3">
+                <label asp-for="Photo" class="form-label">Upload Photo</label>
+                <input asp-for="Photo" type="file" class="form-control" id="photoUpload" />
+                <img id="photoPreview" src="#" alt="Preview" class="mt-2 d-none" style="width:100px;height:100px;border-radius:10px;" />
+            </div>
+        </div>
+
+        <!-- Dynamic Subject Rows -->
+        <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5>Subjects</h5>
+                <button type="button" id="addSubjectRow" class="btn btn-sm btn-success">➕ Add Subject</button>
+            </div>
+
+            <table class="table table-bordered" id="subjectTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Subject Name</th>
+                        <th style="width:100px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="text" class="form-control subject-input" placeholder="Enter subject name" required /></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-danger btn-sm deleteRow">🗑 Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary px-5">Save</button>
+            <a asp-action="Index" class="btn btn-secondary px-5 ms-2">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            // 📸 Photo Preview
+            $('#photoUpload').on('change', function (e) {
+                const [file] = e.target.files;
+                if (file) {
+                    $('#photoPreview').removeClass('d-none').attr('src', URL.createObjectURL(file));
+                }
+            });
+
+            // ➕ Add new Subject Row
+            $('#addSubjectRow').click(function () {
+                let newRow = `
+                    <tr>
+                        <td><input type="text" class="form-control subject-input" placeholder="Enter subject name" required /></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-danger btn-sm deleteRow">🗑 Delete</button>
+                        </td>
+                    </tr>`;
+                $('#subjectTable tbody').append(newRow);
+            });
+
+            // 🗑 Delete subject row
+            $(document).on('click', '.deleteRow', function () {
+                if ($('#subjectTable tbody tr').length > 1) {
+                    $(this).closest('tr').remove();
+                } else {
+                    Swal.fire("Warning", "At least one subject is required.", "warning");
+                }
+            });
+
+            // ✅ Before form submit — Convert subjects to comma-separated string
+            $('#studentForm').on('submit', function (e) {
+                let subjects = [];
+
+                $('.subject-input').each(function () {
+                    const val = $(this).val().trim();
+                    if (val) subjects.push(val);
+                });
+
+                if (subjects.length === 0) {
+                    Swal.fire("Warning", "Please enter at least one subject.", "warning");
+                    e.preventDefault();
+                    return false;
+                }
+
+                let subjectString = subjects.join(',');
+
+                // Remove any existing hidden input (to avoid duplicates)
+                $('#Subjects').remove();
+
+                // Add hidden input with name matching model property
+                $('<input>')
+                    .attr({
+                        type: 'hidden',
+                        id: 'Subjects',
+                        name: 'Subjects',
+                        value: subjectString
+                    })
+                    .appendTo('#studentForm');
+            });
+        });
+    </script>
+}
