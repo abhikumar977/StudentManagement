@@ -11,7 +11,7 @@ builder.Services.AddControllersWithViews();
 // Register HTTP Clients
 builder.Services.AddHttpClient<IStudentService, StudentService>();
 builder.Services.AddHttpClient<IAuthService, AuthService>();
-
+builder.Services.AddHttpContextAccessor();
 // Register Repositories (optional if used directly)
 builder.Services.AddScoped<IAuthService, AuthService>();
 
@@ -41,6 +41,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+builder.Services.AddHttpContextAccessor();
 
 // ? Session must come BEFORE UseRouting & UseAuthorization
 app.UseSession();
